@@ -1,8 +1,44 @@
-from fastapi import APIRouter
+
+from fastapi import Query, APIRouter
 from pydantic import BaseModel
 import yfinance as yf
+import pandas as pd
 
 router = APIRouter()
+
+def get_sp500_industries():
+    # Use a small static list for reliability
+    return {
+        'Information Technology': [
+            {'symbol': 'AAPL', 'name': 'Apple Inc.'},
+            {'symbol': 'MSFT', 'name': 'Microsoft Corporation'},
+            {'symbol': 'NVDA', 'name': 'NVIDIA Corporation'},
+        ],
+        'Health Care': [
+            {'symbol': 'JNJ', 'name': 'Johnson & Johnson'},
+            {'symbol': 'PFE', 'name': 'Pfizer Inc.'},
+        ],
+        'Financials': [
+            {'symbol': 'JPM', 'name': 'JPMorgan Chase & Co.'},
+            {'symbol': 'BAC', 'name': 'Bank of America Corporation'},
+        ],
+    }
+
+# Endpoint to get industries and their companies (symbol + name) from S&P 500
+@router.get('/industries')
+def get_industries():
+    industry_map = get_sp500_industries()
+    return {'industries': [
+        {'industry': k, 'companies': v} for k, v in industry_map.items()
+    ]}
+
+# Endpoint to get companies for a given industry
+@router.get('/industry_companies')
+def get_industry_companies(industry: str = Query(...)):
+    industry_map = get_sp500_industries()
+    companies = industry_map.get(industry, [])
+    return {'industry': industry, 'companies': companies}
+
 
 
 class TickerReq(BaseModel):
