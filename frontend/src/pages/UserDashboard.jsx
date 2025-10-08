@@ -200,20 +200,20 @@ function UserDashboard() {
                     Bullish
                   </span>
                 </div>
-                {/* Stock Symbol Filter */}
-                <div style={{ marginBottom: 18 }}>
-                  <label style={{ fontWeight: 600, fontSize: 15, marginRight: 10 }}>Filter by Stock Symbol:</label>
+                {/* Stock Symbol Filter Dropdown */}
+                <div style={{ marginBottom: 16, width: '100%' }}>
                   <select
-                    value={symbol}
-                    onChange={handleSymbolChange}
-                    style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: 15 }}
+                    value={symbolFilter}
+                    onChange={e => setSymbolFilter(e.target.value)}
+                    style={{ width: 220, padding: 8, borderRadius: 6, border: '1px solid #cbd5e1', fontSize: 15 }}
                   >
+                    <option value="">All Symbols</option>
                     {(companies && Array.isArray(companies) ? companies : []).map(c => (
-                      <option key={c.symbol} value={c.symbol}>{c.name} ({c.symbol})</option>
+                      <option key={c.symbol} value={c.symbol}>{c.symbol} - {c.name}</option>
                     ))}
                   </select>
                 </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, marginTop: 0 }}>
                   {/* Stock Table and Visual Chart */}
                   <div style={{ flex: 2, minWidth: 320 }}>
                     <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 10 }}>Stock Table</div>
@@ -226,12 +226,14 @@ function UserDashboard() {
                         </tr>
                       </thead>
                       <tbody>
-                        {(companies && Array.isArray(companies) ? companies : []).filter(c => c.symbol === symbol).map(c => (
-                          <tr key={c.symbol} style={{ borderBottom: '1px solid #eee' }}>
-                            <td style={{ padding: 8 }}>{c.name} ({c.symbol})</td>
-                            <td style={{ padding: 8 }}>{chartData.length ? `$${chartData[chartData.length-1].price.toFixed(2)}` : '-'}</td>
-                            <td style={{ padding: 8 }}>{chartData.length ? chartData[chartData.length-1].volume : '-'}</td>
-                          </tr>
+                        {(companies && Array.isArray(companies) ? companies : [])
+                          .filter(c => !symbolFilter || c.symbol === symbolFilter)
+                          .map(c => (
+                            <tr key={c.symbol} style={{ borderBottom: '1px solid #eee' }}>
+                              <td style={{ padding: 8 }}>{c.name} ({c.symbol})</td>
+                              <td style={{ padding: 8 }}>{chartData.length ? `$${chartData[chartData.length-1].price.toFixed(2)}` : '-'}</td>
+                              <td style={{ padding: 8 }}>{chartData.length ? chartData[chartData.length-1].volume : '-'}</td>
+                            </tr>
                         ))}
                       </tbody>
                     </table>
@@ -271,11 +273,13 @@ function UserDashboard() {
                         </tr>
                       </thead>
                       <tbody>
-                        {(companies && Array.isArray(companies) ? companies : []).filter(c => c.symbol === symbol).map(c => (
-                          <tr key={c.symbol} style={{ borderBottom: '1px solid #eee' }}>
-                            <td style={{ padding: 8 }}>{c.name} ({c.symbol})</td>
-                            <td style={{ padding: 8 }}>{chartData.length ? chartData[chartData.length-1].volume : '-'}</td>
-                          </tr>
+                        {(companies && Array.isArray(companies) ? companies : [])
+                          .filter(c => !symbolFilter || c.symbol === symbolFilter)
+                          .map(c => (
+                            <tr key={c.symbol} style={{ borderBottom: '1px solid #eee' }}>
+                              <td style={{ padding: 8 }}>{c.name} ({c.symbol})</td>
+                              <td style={{ padding: 8 }}>{chartData.length ? chartData[chartData.length-1].volume : '-'}</td>
+                            </tr>
                         ))}
                       </tbody>
                     </table>
